@@ -1,0 +1,35 @@
+type Query {
+  pets(limit: Int): [Pet!]!
+  pet(id: ID!): Pet
+}
+
+type Mutation {
+  createPet(input: CreatePetInput!): Pet!
+  updatePet(id: ID!, input: UpdatePetInput!): Pet!
+  deletePet(id: ID!): Boolean!
+}
+
+type Pet {
+  id: ID!
+  name: String!
+  tag: String
+  status: PetStatus!
+  createdAt: String!
+  updatedAt: String!
+}
+
+enum PetStatus {
+  AVAILABLE
+  ADOPTED
+}
+
+input CreatePetInput {
+  name: String!
+  tag: String
+}
+
+input UpdatePetInput {
+  name: String
+  tag: String
+  status: PetStatus
+}

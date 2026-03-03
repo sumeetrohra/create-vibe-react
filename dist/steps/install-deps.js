@@ -1,0 +1,65 @@
+import { exec } from '../utils/exec.js';
+const CORE_DEPS = [
+    'react-router-dom',
+    '@tanstack/react-query',
+    '@tanstack/react-query-devtools',
+    'zustand',
+    'react-hook-form',
+    '@hookform/resolvers',
+    'zod',
+    'lucide-react',
+    'clsx',
+    'tailwind-merge',
+    'next-themes',
+    'react-i18next',
+    'i18next',
+    'i18next-browser-languagedetector',
+    'dayjs',
+    '@sentry/react',
+];
+const API_DEPS = {
+    rest: ['orval'],
+    graphql: [
+        '@graphql-codegen/cli',
+        '@graphql-codegen/typescript',
+        '@graphql-codegen/typescript-operations',
+        '@graphql-codegen/typescript-react-query',
+        'graphql',
+        'graphql-request',
+    ],
+    protobuf: [
+        '@bufbuild/protobuf',
+        '@bufbuild/buf',
+        '@connectrpc/connect',
+        '@connectrpc/connect-query',
+        '@connectrpc/connect-web',
+    ],
+};
+const DEV_DEPS = [
+    'tailwindcss',
+    '@tailwindcss/vite',
+    '@svgr/rollup',
+    'babel-plugin-react-compiler',
+    'eslint',
+    '@eslint/js',
+    'globals',
+    'typescript-eslint',
+    'eslint-plugin-react-hooks',
+    'eslint-plugin-react-refresh',
+    'eslint-config-prettier',
+    'prettier',
+    'husky',
+    'lint-staged',
+    'vitest',
+    '@testing-library/react',
+    '@testing-library/jest-dom',
+    '@testing-library/user-event',
+    'jsdom',
+    '@playwright/test',
+];
+export async function installDeps(projectDir, apiType) {
+    const allCoreDeps = [...CORE_DEPS, ...API_DEPS[apiType]];
+    await exec('yarn', ['add', ...allCoreDeps], { cwd: projectDir });
+    await exec('yarn', ['add', '-D', ...DEV_DEPS], { cwd: projectDir });
+}
+//# sourceMappingURL=install-deps.js.map

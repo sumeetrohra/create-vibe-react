@@ -1,0 +1,46 @@
+syntax = "proto3";
+
+package example.v1;
+
+// PetStatus represents the adoption status of a pet.
+enum PetStatus {
+  PET_STATUS_UNSPECIFIED = 0;
+  PET_STATUS_AVAILABLE = 1;
+  PET_STATUS_ADOPTED = 2;
+}
+
+// Pet represents a pet in the system.
+message Pet {
+  string id = 1;
+  string name = 2;
+  optional string tag = 3;
+  PetStatus status = 4;
+}
+
+// ListPetsRequest is the request message for ListPets.
+message ListPetsRequest {
+  int32 limit = 1;
+}
+
+// ListPetsResponse is the response message for ListPets.
+message ListPetsResponse {
+  repeated Pet pets = 1;
+}
+
+// GetPetRequest is the request message for GetPet.
+message GetPetRequest {
+  string id = 1;
+}
+
+// CreatePetRequest is the request message for CreatePet.
+message CreatePetRequest {
+  string name = 1;
+  optional string tag = 2;
+}
+
+// PetService provides CRUD operations for pets.
+service PetService {
+  rpc ListPets(ListPetsRequest) returns (ListPetsResponse) {}
+  rpc GetPet(GetPetRequest) returns (Pet) {}
+  rpc CreatePet(CreatePetRequest) returns (Pet) {}
+}
