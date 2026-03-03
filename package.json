@@ -1,6 +1,6 @@
 {
   "name": "create-vibe-react",
-  "version": "1.0.5",
+  "version": "1.0.6",
   "description": "React project scaffolding CLI with production-grade conventions",
   "type": "module",
   "bin": {
