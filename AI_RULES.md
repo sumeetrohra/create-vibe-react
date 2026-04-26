@@ -22,7 +22,7 @@ When `create-vibe-react init` runs, it copies all `.mdc` files from `templates/a
 | `project-structure.mdc` | `**/*.ts, **/*.tsx` | File naming conventions, import ordering, and folder structure rules |
 | `react-compiler.mdc` | `**/*.tsx, **/*.ts` | Working with React Compiler (automatic memoization) |
 | `react-purity-immutability.mdc` | `**/*.tsx, **/*.ts` | Component purity, idempotency, and immutable data patterns |
-| `react-query-usage.mdc` | `**/*.ts, **/*.tsx` | Conventions for React Query (TanStack Query) for server state management |
+| `react-query-usage.mdc` | `**/*.ts, **/*.tsx` | Optional conventions when using React Query (TanStack Query) for API data fetching |
 | `sentry-usage.mdc` | `**/*.ts, **/*.tsx` | Error reporting and monitoring via the Sentry module wrapper |
 | `solid-principles.mdc` | `**/*.ts, **/*.tsx` | Pragmatic application of SOLID principles with simplicity-first approach |
 | `testing.mdc` | `**/*.test.ts, **/*.test.tsx` | Testing conventions using Vitest and React Testing Library |
@@ -61,7 +61,7 @@ Rule content in markdown...
 
 These AI rules complement the ESLint config (`templates/configs/eslint.config.js`). While ESLint catches violations at commit time via the pre-commit hook, the AI rules guide code generation so violations are avoided in the first place. Key overlapping concerns:
 
-- No `useEffect` for data fetching (ESLint rule + `react-query-usage.mdc`)
+- No `useEffect` for data fetching (ESLint rule + `golden-rules.mdc`)
 - No direct `dayjs` imports (ESLint rule + `datetime-utils.mdc`)
 - No direct `@sentry/react` imports (ESLint rule + `sentry-usage.mdc`)
 - No `console.log` (ESLint rule + `error-handling.mdc`)

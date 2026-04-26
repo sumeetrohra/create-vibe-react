@@ -15,7 +15,7 @@ export async function setupAiRules(
 ## Tech Stack
 - **Framework:** React 19 + TypeScript + Vite
 - **Styling:** Tailwind CSS v4 + shadcn/ui
-- **State Management:** Zustand (client state) + React Query (server state)
+- **State Management:** Zustand
 - **Forms:** React Hook Form + Zod validation
 - **Routing:** React Router DOM v7
 - **Internationalization:** i18next + react-i18next
@@ -29,7 +29,7 @@ export async function setupAiRules(
 ## Key Conventions
 - See \`.cursor/rules/\` for detailed rules on each topic
 - All user-facing strings must use i18n (\`useTranslation()\`)
-- No \`useEffect\` for data fetching — use React Query
+- No \`useEffect\` for data fetching — use dedicated async hooks/services
 - No React Context for state — use Zustand
 - No \`console.log\` — use Sentry for error tracking
 - No \`new Date()\` or direct \`dayjs()\` — use \`@/shared/utils/datetime-utils\`
@@ -68,7 +68,7 @@ src/
 - \`yarn typecheck\` — TypeScript type check
 - \`yarn test\` — Run Vitest
 - \`yarn e2e\` — Run Playwright E2E tests
-- \`yarn generate:api\` — Generate API hooks from spec
+- \`yarn generate:api\` — Generate API hooks from schema (when API generator is enabled)
 `;
 
   await fs.writeFile(path.join(projectDir, 'CLAUDE.md'), claudeMd);

@@ -1,1 +1,1 @@
-{"version":3,"file":"setup-api-generator.d.ts","sourceRoot":"","sources":["../../src/steps/setup-api-generator.ts"],"names":[],"mappings":"AAGA,OAAO,KAAK,EAAE,QAAQ,EAAE,MAAM,mBAAmB,CAAC;AAElD,wBAAsB,iBAAiB,CACrC,UAAU,EAAE,MAAM,EAClB,OAAO,EAAE,QAAQ,GAChB,OAAO,CAAC,IAAI,CAAC,CA6Ef"}
+{"version":3,"file":"setup-api-generator.d.ts","sourceRoot":"","sources":["../../src/steps/setup-api-generator.ts"],"names":[],"mappings":"AAGA,OAAO,KAAK,EAAE,QAAQ,EAAE,MAAM,mBAAmB,CAAC;AAElD,wBAAsB,iBAAiB,CACrC,UAAU,EAAE,MAAM,EAClB,OAAO,EAAE,QAAQ,GAChB,OAAO,CAAC,IAAI,CAAC,CA8Ef"}

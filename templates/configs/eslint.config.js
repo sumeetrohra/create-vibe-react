@@ -43,7 +43,7 @@ export default tseslint.config(
 
       // --- Banned patterns (errors) ---
 
-      // Ban useEffect - use react-query, event handlers, or custom abstractions
+      // Discourage specific patterns while allowing explicit exceptions with documented reasons
       'no-restricted-globals': 'off',
       'no-restricted-imports': [
         'error',
@@ -51,9 +51,9 @@ export default tseslint.config(
           paths: [
             {
               name: 'react',
-              importNames: ['useEffect', 'createContext', 'useContext', 'useMemo', 'useCallback', 'memo'],
+              importNames: ['createContext', 'useContext', 'useMemo', 'useCallback', 'memo'],
               message:
-                'useEffect is banned - use react-query or event handlers. createContext/useContext are banned - use Zustand. React.memo/useMemo/useCallback are banned - prefer component splitting.',
+                'createContext/useContext are banned - use Zustand. React.memo/useMemo/useCallback are banned - prefer component splitting.',
             },
             {
               name: 'react-router',
@@ -82,6 +82,11 @@ export default tseslint.config(
       // Ban new Date() - use datetime-utils
       'no-restricted-syntax': [
         'error',
+        {
+          selector: 'CallExpression[callee.name="useEffect"]',
+          message:
+            'useEffect is discouraged. Prefer server-state/data-fetching libraries for remote data, Zustand stores for client state, event handlers for user interactions, or derived state for computed values. Use // eslint-disable-next-line no-restricted-syntax -- reason: ... to document exceptions (e.g., cleanup, DOM observers, imperative APIs).',
+        },
         {
           selector: 'NewExpression[callee.name="Date"]',
           message:
@@ -144,9 +149,9 @@ export default tseslint.config(
           paths: [
             {
               name: 'react',
-              importNames: ['useEffect', 'createContext', 'useContext', 'useMemo', 'useCallback', 'memo'],
+              importNames: ['createContext', 'useContext', 'useMemo', 'useCallback', 'memo'],
               message:
-                'useEffect is banned - use react-query or event handlers. createContext/useContext are banned - use Zustand. React.memo/useMemo/useCallback are banned - prefer component splitting.',
+                'createContext/useContext are banned - use Zustand. React.memo/useMemo/useCallback are banned - prefer component splitting.',
             },
             {
               name: 'react-router',
@@ -173,9 +178,9 @@ export default tseslint.config(
           paths: [
             {
               name: 'react',
-              importNames: ['useEffect', 'createContext', 'useContext', 'useMemo', 'useCallback', 'memo'],
+              importNames: ['createContext', 'useContext', 'useMemo', 'useCallback', 'memo'],
               message:
-                'useEffect is banned - use react-query or event handlers. createContext/useContext are banned - use Zustand. React.memo/useMemo/useCallback are banned - prefer component splitting.',
+                'createContext/useContext are banned - use Zustand. React.memo/useMemo/useCallback are banned - prefer component splitting.',
             },
             {
               name: 'react-router',

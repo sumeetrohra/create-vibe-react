@@ -1,4 +1,4 @@
-import { exec } from '../utils/exec.js';
+import { execWithOutput } from '../utils/exec.js';
 const CORE_DEPS = [
     'react-router-dom',
     '@tanstack/react-query',
@@ -18,6 +18,7 @@ const CORE_DEPS = [
     '@sentry/react',
 ];
 const API_DEPS = {
+    none: [],
     rest: ['orval'],
     graphql: [
         '@graphql-codegen/cli',
@@ -57,9 +58,12 @@ const DEV_DEPS = [
     'jsdom',
     '@playwright/test',
 ];
-export async function installDeps(projectDir, apiType) {
+export async function installDeps(projectDir, apiType, onProgress) {
     const allCoreDeps = [...CORE_DEPS, ...API_DEPS[apiType]];
-    await exec('yarn', ['add', ...allCoreDeps], { cwd: projectDir });
-    await exec('yarn', ['add', '-D', ...DEV_DEPS], { cwd: projectDir });
+    const apiDepsCount = API_DEPS[apiType].length;
+    onProgress?.(`Installing app dependencies (${CORE_DEPS.length} core + ${apiDepsCount} API-specific)`);
+    await execWithOutput('yarn', ['add', ...allCoreDeps], { cwd: projectDir });
+    onProgress?.(`Installing dev dependencies (${DEV_DEPS.length})`);
+    await execWithOutput('yarn', ['add', '-D', ...DEV_DEPS], { cwd: projectDir });
 }
 //# sourceMappingURL=install-deps.js.map

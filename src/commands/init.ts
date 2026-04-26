@@ -1,5 +1,5 @@
 import prompts from 'prompts';
-import ora from 'ora';
+import ora, { type Ora } from 'ora';
 import { logger } from '../utils/logger.js';
 import { createProject } from '../steps/create-project.js';
 import { installDeps, type TApiType } from '../steps/install-deps.js';
@@ -27,11 +27,11 @@ const TOTAL_STEPS = 19;
 async function runStep(
   step: number,
   description: string,
-  fn: () => Promise<void>,
+  fn: (spinner: Ora) => Promise<void>,
 ): Promise<void> {
   const spinner = ora(`[${step}/${TOTAL_STEPS}] ${description}`).start();
   try {
-    await fn();
+    await fn(spinner);
     spinner.succeed(`[${step}/${TOTAL_STEPS}] ${description}`);
   } catch (error) {
     spinner.fail(`[${step}/${TOTAL_STEPS}] ${description}`);
@@ -56,8 +56,13 @@ export async function initCommand(): Promise<void> {
     {
       type: 'select',
       name: 'apiType',
-      message: 'API type:',
+      message: 'API setup:',
       choices: [
+        {
+          title: 'No schema generator (configure later)',
+          description: 'Best for Firebase, Supabase, or custom API wiring',
+          value: 'none',
+        },
         {
           title: 'REST OpenAPI spec',
           description: 'Generate hooks from OpenAPI/Swagger spec using Orval',
@@ -94,8 +99,15 @@ export async function initCommand(): Promise<void> {
     sentryDsn: string;
   };
 
+  if (!apiType) {
+    logger.error('Setup cancelled.');
+    process.exit(1);
+  }
+
   console.log('');
-  logger.info(`Creating project "${projectName}" with ${apiType} API...\n`);
+  const apiSetupMessage =
+    apiType === 'none' ? 'with no API generator' : `with ${apiType} API generator`;
+  logger.info(`Creating project "${projectName}" ${apiSetupMessage}...\n`);
 
   let projectDir: string;
 
@@ -106,8 +118,10 @@ export async function initCommand(): Promise<void> {
   projectDir = projectDir!;
 
   // Step 2: Install dependencies
-  await runStep(2, 'Installing dependencies', async () => {
-    await installDeps(projectDir, apiType);
+  await runStep(2, 'Installing dependencies', async (spinner) => {
+    await installDeps(projectDir, apiType, (message) => {
+      spinner.text = `[2/${TOTAL_STEPS}] Installing dependencies — ${message}`;
+    });
   });
 
   // Step 3: Setup TypeScript (must come before shadcn — needs @ alias)
@@ -176,7 +190,11 @@ export async function initCommand(): Promise<void> {
   });
 
   // Step 16: Setup API generator
-  await runStep(16, `Setting up API generator (${apiType})`, async () => {
+  const apiStepDescription =
+    apiType === 'none'
+      ? 'Skipping API generator setup (configure later)'
+      : `Setting up API generator (${apiType})`;
+  await runStep(16, apiStepDescription, async () => {
     await setupApiGenerator(projectDir, apiType);
   });
 

@@ -1,6 +1,6 @@
-import { exec } from '../utils/exec.js';
+import { execWithOutput } from '../utils/exec.js';
 
-export type TApiType = 'rest' | 'graphql' | 'protobuf';
+export type TApiType = 'none' | 'rest' | 'graphql' | 'protobuf';
 
 const CORE_DEPS = [
   'react-router-dom',
@@ -22,6 +22,7 @@ const CORE_DEPS = [
 ];
 
 const API_DEPS: Record<TApiType, string[]> = {
+  none: [],
   rest: ['orval'],
   graphql: [
     '@graphql-codegen/cli',
@@ -66,9 +67,16 @@ const DEV_DEPS = [
 export async function installDeps(
   projectDir: string,
   apiType: TApiType,
+  onProgress?: (message: string) => void,
 ): Promise<void> {
   const allCoreDeps = [...CORE_DEPS, ...API_DEPS[apiType]];
+  const apiDepsCount = API_DEPS[apiType].length;
 
-  await exec('yarn', ['add', ...allCoreDeps], { cwd: projectDir });
-  await exec('yarn', ['add', '-D', ...DEV_DEPS], { cwd: projectDir });
+  onProgress?.(
+    `Installing app dependencies (${CORE_DEPS.length} core + ${apiDepsCount} API-specific)`,
+  );
+  await execWithOutput('yarn', ['add', ...allCoreDeps], { cwd: projectDir });
+
+  onProgress?.(`Installing dev dependencies (${DEV_DEPS.length})`);
+  await execWithOutput('yarn', ['add', '-D', ...DEV_DEPS], { cwd: projectDir });
 }

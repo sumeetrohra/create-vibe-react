@@ -14,7 +14,7 @@ A fully configured project with:
 - **TypeScript** in strict mode with path aliases (`@/`)
 - **Vite** with code splitting, SVGR, and source maps
 - **Tailwind CSS v4** + **shadcn/ui** (41 components pre-installed)
-- **Zustand** for client state, **React Query** for server state
+- **Zustand** for state management
 - **React Hook Form** + **Zod** for form handling and validation
 - **React Router DOM v7** for routing
 - **i18next** for internationalization
@@ -43,7 +43,8 @@ create-vibe-react init
 You'll be prompted for:
 
 1. **Project name** — lowercase alphanumeric with hyphens (e.g. `my-app`)
-2. **API type** — how you'll talk to your backend:
+2. **API setup** — how you'll handle backend integration:
+   - **No schema generator (configure later)** — ideal for Firebase, Supabase, or custom API setup
    - **REST OpenAPI spec** — generates hooks from OpenAPI/Swagger via [Orval](https://orval.dev)
    - **GraphQL schema** — generates typed hooks via [GraphQL Code Generator](https://the-guild.dev/graphql/codegen)
    - **Buf protobuf** — generates Connect-RPC hooks via [Buf](https://buf.build)
@@ -75,7 +76,7 @@ my-app/
 │   │   ├── types/         # Shared TypeScript types
 │   │   └── utils/         # datetime-utils, errors, console-overrides
 │   └── test/              # Vitest setup and helpers
-├── api/                   # OpenAPI spec or GraphQL schema (depends on API type)
+├── api/                   # Optional: OpenAPI spec or GraphQL schema
 ├── proto/                 # Protobuf definitions (Buf API type only)
 ├── .cursor/rules/         # 20 AI rule files for Cursor IDE
 ├── CLAUDE.md              # AI conventions for Claude Code
@@ -120,8 +121,8 @@ my-app/
 
 | Command | Description |
 |---|---|
-| `yarn generate:api` | Generate typed hooks from your API spec |
-| `yarn generate:clean` | Remove all generated API code |
+| `yarn generate:api` | Generate typed hooks from your API schema (if enabled at setup) |
+| `yarn generate:clean` | Remove all generated API code (if API generation is enabled) |
 
 ## Enforced Conventions
 
@@ -129,7 +130,7 @@ The generated ESLint config enforces strict rules to keep the codebase consisten
 
 | Rule | Rationale |
 |---|---|
-| No `useEffect` | Use React Query for data fetching, event handlers for side effects |
+| No `useEffect` | Use dedicated async hooks/services for data fetching, event handlers for side effects |
 | No `createContext` / `useContext` | Use Zustand for state management |
 | No `useMemo` / `useCallback` / `React.memo` | React Compiler handles memoization automatically |
 | No direct `@sentry/react` imports | Import from `@/modules/sentry` wrapper |
@@ -151,9 +152,16 @@ The generated ESLint config enforces strict rules to keep the codebase consisten
 
 ## API Types in Detail
 
+### No Schema Generator (Configure Later)
+
+Skips API code generation setup so you can wire your own backend strategy later.
+
+- **Use cases:** Firebase, Supabase, custom SDKs, direct fetch clients
+- **Result:** No API generator dependencies or schema config files are added
+
 ### REST (Orval)
 
-Generates React Query hooks from an OpenAPI/Swagger specification.
+Generates typed API hooks from an OpenAPI/Swagger specification.
 
 - **Spec location:** `api/openapi.yaml`
 - **Config:** `orval.config.ts`
@@ -161,7 +169,7 @@ Generates React Query hooks from an OpenAPI/Swagger specification.
 
 ### GraphQL (Code Generator)
 
-Generates typed React Query hooks from a GraphQL schema.
+Generates typed API hooks from a GraphQL schema.
 
 - **Schema location:** `api/schema.graphql`
 - **Config:** `codegen.ts`
@@ -188,7 +196,7 @@ This ensures no type errors or lint violations make it into the repository.
 
 The scaffolded project includes configuration for AI coding assistants:
 
-- **`.cursor/rules/`** — 20 rule files covering React Query usage, Zustand patterns, testing, i18n, error handling, Sentry, design system usage, and more
+- **`.cursor/rules/`** — 20 rule files covering state patterns, testing, i18n, error handling, Sentry, design system usage, and more
 - **`CLAUDE.md`** — project conventions and tech stack summary for Claude Code
 
 These files help AI assistants follow the same strict conventions enforced by ESLint.

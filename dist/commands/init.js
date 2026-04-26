@@ -25,7 +25,7 @@ const TOTAL_STEPS = 19;
 async function runStep(step, description, fn) {
     const spinner = ora(`[${step}/${TOTAL_STEPS}] ${description}`).start();
     try {
-        await fn();
+        await fn(spinner);
         spinner.succeed(`[${step}/${TOTAL_STEPS}] ${description}`);
     }
     catch (error) {
@@ -48,8 +48,13 @@ export async function initCommand() {
         {
             type: 'select',
             name: 'apiType',
-            message: 'API type:',
+            message: 'API setup:',
             choices: [
+                {
+                    title: 'No schema generator (configure later)',
+                    description: 'Best for Firebase, Supabase, or custom API wiring',
+                    value: 'none',
+                },
                 {
                     title: 'REST OpenAPI spec',
                     description: 'Generate hooks from OpenAPI/Swagger spec using Orval',
@@ -79,8 +84,13 @@ export async function initCommand() {
         process.exit(1);
     }
     const { projectName, apiType, sentryDsn } = response;
+    if (!apiType) {
+        logger.error('Setup cancelled.');
+        process.exit(1);
+    }
     console.log('');
-    logger.info(`Creating project "${projectName}" with ${apiType} API...\n`);
+    const apiSetupMessage = apiType === 'none' ? 'with no API generator' : `with ${apiType} API generator`;
+    logger.info(`Creating project "${projectName}" ${apiSetupMessage}...\n`);
     let projectDir;
     // Step 1: Create Vite project
     await runStep(1, 'Creating Vite project', async () => {
@@ -88,8 +98,10 @@ export async function initCommand() {
     });
     projectDir = projectDir;
     // Step 2: Install dependencies
-    await runStep(2, 'Installing dependencies', async () => {
-        await installDeps(projectDir, apiType);
+    await runStep(2, 'Installing dependencies', async (spinner) => {
+        await installDeps(projectDir, apiType, (message) => {
+            spinner.text = `[2/${TOTAL_STEPS}] Installing dependencies — ${message}`;
+        });
     });
     // Step 3: Setup TypeScript (must come before shadcn — needs @ alias)
     await runStep(3, 'Configuring TypeScript with @ alias', async () => {
@@ -144,7 +156,10 @@ export async function initCommand() {
         await setupDateUtils(projectDir);
     });
     // Step 16: Setup API generator
-    await runStep(16, `Setting up API generator (${apiType})`, async () => {
+    const apiStepDescription = apiType === 'none'
+        ? 'Skipping API generator setup (configure later)'
+        : `Setting up API generator (${apiType})`;
+    await runStep(16, apiStepDescription, async () => {
         await setupApiGenerator(projectDir, apiType);
     });
     // Step 17: Setup Sentry

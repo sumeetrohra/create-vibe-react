@@ -2,6 +2,9 @@ import path from 'path';
 import fs from 'fs-extra';
 import { CONFIG_TEMPLATES_DIR, SRC_TEMPLATES_DIR } from '../utils/paths.js';
 export async function setupApiGenerator(projectDir, apiType) {
+    if (apiType === 'none') {
+        return;
+    }
     const pkgPath = path.join(projectDir, 'package.json');
     const pkg = await fs.readJson(pkgPath);
     switch (apiType) {
@@ -41,8 +44,6 @@ export async function setupApiGenerator(projectDir, apiType) {
             break;
         }
     }
-    // Prepend generate:api to the build script
-    pkg.scripts.build = `yarn generate:api && ${pkg.scripts.build}`;
     await fs.writeJson(pkgPath, pkg, { spaces: 2 });
     // Add src/generated to .gitignore
     const gitignorePath = path.join(projectDir, '.gitignore');

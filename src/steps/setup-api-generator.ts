@@ -7,6 +7,10 @@ export async function setupApiGenerator(
   projectDir: string,
   apiType: TApiType,
 ): Promise<void> {
+  if (apiType === 'none') {
+    return;
+  }
+
   const pkgPath = path.join(projectDir, 'package.json');
   const pkg = await fs.readJson(pkgPath);
 
@@ -71,9 +75,6 @@ export async function setupApiGenerator(
       break;
     }
   }
-
-  // Prepend generate:api to the build script
-  pkg.scripts.build = `yarn generate:api && ${pkg.scripts.build}`;
 
   await fs.writeJson(pkgPath, pkg, { spaces: 2 });
 

@@ -48,10 +48,14 @@ export async function createBaseFiles(
   // Add scripts to package.json
   const pkgPath = path.join(projectDir, 'package.json');
   const pkg = await fs.readJson(pkgPath);
+  const hasApiGeneratorScript = Boolean(pkg.scripts?.['generate:api']);
+  const buildCommand = hasApiGeneratorScript
+    ? 'yarn generate:api && tsc -b && vite build'
+    : 'tsc -b && vite build';
   pkg.scripts = {
     ...pkg.scripts,
     dev: 'vite',
-    build: 'tsc -b && vite build',
+    build: buildCommand,
     preview: 'vite preview',
     lint: 'eslint .',
     'lint:fix': 'eslint . --fix',

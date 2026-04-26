@@ -9,7 +9,7 @@ These rules are the highest priority and must never be violated.
 
 ## Rules
 
-- **No useEffect for data fetching.** Always use React Query (TanStack Query) hooks for all server data fetching. useEffect-based fetching leads to race conditions, missing loading/error states, and no caching.
+- **No useEffect for data fetching.** Use dedicated async hooks/services for server data and keep fetching logic outside component effects.
 - **No React Context for global state management.** Use Zustand stores for all client-side global state. Context causes unnecessary re-renders across the tree and does not scale.
 - **No `any` type.** Every variable, parameter, return type, and generic must be properly typed. Use `unknown` if the type is truly not known, then narrow it. If a third-party library lacks types, create a declaration file.
 - **No hardcoded colors.** Never use hex values (`#fff`), RGB (`rgb()`), HSL (`hsl()`), or raw Tailwind color classes (`text-red-500`). Always use semantic design tokens (`text-foreground`, `bg-primary`, `border-destructive`).
@@ -23,8 +23,8 @@ These rules are the highest priority and must never be violated.
 ### Good
 
 ```typescript
-// Data fetching with React Query
-const { data: users, isLoading } = useGetUsers();
+// Data fetching via dedicated hook/service
+const { data: users, isLoading } = useUsersData();
 
 // State management with Zustand
 const count = useCounterStore((state) => state.count);
