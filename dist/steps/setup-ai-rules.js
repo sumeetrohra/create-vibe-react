@@ -1,10 +1,23 @@
 import path from 'path';
 import fs from 'fs-extra';
 import { AI_RULES_DIR } from '../utils/paths.js';
-export async function setupAiRules(projectDir, projectName) {
+const FIREBASE_CLAUDE_SECTION = `
+
+## Firebase (Zod schema-driven)
+- Schemas live in \`schemas/<name>.callable.ts\` and are the single source of truth for callables.
+- Run \`yarn generate:firebase\` after editing a schema. The build script runs it automatically.
+- Frontend hooks: \`@/generated/firebase/hooks\` (do not edit — regenerated).
+- Backend wrappers: \`functions/src/generated\` (do not edit — regenerated).
+- Backend handlers: write your business logic in \`functions/src/callables/<name>.ts\` typed by \`T<Name>Handler\`.
+- Never import \`firebase/*\` directly; use \`@/modules/firebase\`.
+`;
+export async function setupAiRules(projectDir, projectName, apiType) {
     const rulesTarget = path.join(projectDir, '.cursor/rules');
     await fs.ensureDir(rulesTarget);
     await fs.copy(AI_RULES_DIR, rulesTarget);
+    if (apiType !== 'firebase') {
+        await fs.remove(path.join(rulesTarget, 'firebase-usage.mdc'));
+    }
     const claudeMd = `# ${projectName}
 
 ## Tech Stack
@@ -64,7 +77,9 @@ src/
 - \`yarn test\` — Run Vitest
 - \`yarn e2e\` — Run Playwright E2E tests
 - \`yarn generate:api\` — Generate API hooks from schema (when API generator is enabled)
+- \`yarn generate:firebase\` — Generate Firebase callables + hooks from \`schemas/\` (when Firebase is enabled)
 `;
-    await fs.writeFile(path.join(projectDir, 'CLAUDE.md'), claudeMd);
+    const fullClaudeMd = apiType === 'firebase' ? claudeMd + FIREBASE_CLAUDE_SECTION : claudeMd;
+    await fs.writeFile(path.join(projectDir, 'CLAUDE.md'), fullClaudeMd);
 }
 //# sourceMappingURL=setup-ai-rules.js.map

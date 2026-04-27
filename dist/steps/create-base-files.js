@@ -40,9 +40,15 @@ export async function createBaseFiles(projectDir, _projectName) {
     // Add scripts to package.json
     const pkgPath = path.join(projectDir, 'package.json');
     const pkg = await fs.readJson(pkgPath);
-    const hasApiGeneratorScript = Boolean(pkg.scripts?.['generate:api']);
-    const buildCommand = hasApiGeneratorScript
-        ? 'yarn generate:api && tsc -b && vite build'
+    const hasFirebaseGenerator = Boolean(pkg.scripts?.['generate:firebase']);
+    const hasApiGenerator = Boolean(pkg.scripts?.['generate:api']);
+    const generateCmd = hasFirebaseGenerator
+        ? 'yarn generate:firebase'
+        : hasApiGenerator
+            ? 'yarn generate:api'
+            : null;
+    const buildCommand = generateCmd
+        ? `${generateCmd} && tsc -b && vite build`
         : 'tsc -b && vite build';
     pkg.scripts = {
         ...pkg.scripts,

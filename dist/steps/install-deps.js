@@ -35,6 +35,7 @@ const API_DEPS = {
         '@connectrpc/connect-query',
         '@connectrpc/connect-web',
     ],
+    firebase: ['firebase'],
 };
 const DEV_DEPS = [
     'tailwindcss',
@@ -57,6 +58,7 @@ const DEV_DEPS = [
     '@testing-library/user-event',
     'jsdom',
     '@playwright/test',
+    'tsx',
 ];
 export async function installDeps(projectDir, apiType, onProgress) {
     const allCoreDeps = [...CORE_DEPS, ...API_DEPS[apiType]];

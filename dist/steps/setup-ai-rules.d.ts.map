@@ -1,1 +1,1 @@
-{"version":3,"file":"setup-ai-rules.d.ts","sourceRoot":"","sources":["../../src/steps/setup-ai-rules.ts"],"names":[],"mappings":"AAIA,wBAAsB,YAAY,CAChC,UAAU,EAAE,MAAM,EAClB,WAAW,EAAE,MAAM,GAClB,OAAO,CAAC,IAAI,CAAC,CAmEf"}
+{"version":3,"file":"setup-ai-rules.d.ts","sourceRoot":"","sources":["../../src/steps/setup-ai-rules.ts"],"names":[],"mappings":"AAGA,OAAO,KAAK,EAAE,QAAQ,EAAE,MAAM,mBAAmB,CAAC;AAalD,wBAAsB,YAAY,CAChC,UAAU,EAAE,MAAM,EAClB,WAAW,EAAE,MAAM,EACnB,OAAO,EAAE,QAAQ,GAChB,OAAO,CAAC,IAAI,CAAC,CAyEf"}

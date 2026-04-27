@@ -1,6 +1,6 @@
 import path from 'path';
 import fs from 'fs-extra';
-import { CONFIG_TEMPLATES_DIR, SRC_TEMPLATES_DIR } from '../utils/paths.js';
+import { CONFIG_TEMPLATES_DIR, SRC_TEMPLATES_DIR, SCHEMAS_TEMPLATES_DIR, SCRIPTS_TEMPLATES_DIR, FUNCTIONS_TEMPLATES_DIR, } from '../utils/paths.js';
 export async function setupApiGenerator(projectDir, apiType) {
     if (apiType === 'none') {
         return;
@@ -43,13 +43,67 @@ export async function setupApiGenerator(projectDir, apiType) {
             };
             break;
         }
+        case 'firebase': {
+            await fs.copy(path.join(CONFIG_TEMPLATES_DIR, 'firebase/firebase.json'), path.join(projectDir, 'firebase.json'));
+            await fs.copy(path.join(CONFIG_TEMPLATES_DIR, 'firebase/.firebaserc.example'), path.join(projectDir, '.firebaserc'));
+            await fs.copy(SCHEMAS_TEMPLATES_DIR, path.join(projectDir, 'schemas'));
+            await fs.copy(path.join(SCRIPTS_TEMPLATES_DIR, 'generate-firebase.ts'), path.join(projectDir, 'scripts/generate-firebase.ts'));
+            await fs.copy(path.join(SRC_TEMPLATES_DIR, 'modules/firebase'), path.join(projectDir, 'src/modules/firebase'));
+            await fs.copy(FUNCTIONS_TEMPLATES_DIR, path.join(projectDir, 'functions'));
+            pkg.scripts = {
+                ...pkg.scripts,
+                'generate:firebase': 'tsx scripts/generate-firebase.ts && prettier --write "src/generated/firebase/**/*.ts" "functions/src/generated/**/*.ts"',
+                'generate:clean': 'rm -rf src/generated/firebase functions/src/generated',
+            };
+            await patchTsconfigForSchemas(projectDir);
+            await patchViteConfigForSchemas(projectDir);
+            break;
+        }
     }
     await fs.writeJson(pkgPath, pkg, { spaces: 2 });
-    // Add src/generated to .gitignore
+    // Add generated paths to .gitignore
     const gitignorePath = path.join(projectDir, '.gitignore');
     const gitignore = await fs.readFile(gitignorePath, 'utf-8');
-    if (!gitignore.includes('src/generated')) {
+    if (apiType === 'firebase') {
+        if (!gitignore.includes('src/generated/firebase')) {
+            await fs.appendFile(gitignorePath, '\n# Auto-generated Firebase code\nsrc/generated/firebase\nfunctions/src/generated\nfunctions/lib\nfunctions/node_modules\n');
+        }
+    }
+    else if (!gitignore.includes('src/generated')) {
         await fs.appendFile(gitignorePath, '\n# Auto-generated API code\nsrc/generated\n');
     }
+}
+async function patchTsconfigForSchemas(projectDir) {
+    for (const file of ['tsconfig.json', 'tsconfig.app.json']) {
+        const filePath = path.join(projectDir, file);
+        if (!(await fs.pathExists(filePath)))
+            continue;
+        const tsconfig = await fs.readJson(filePath);
+        tsconfig.compilerOptions = tsconfig.compilerOptions ?? {};
+        tsconfig.compilerOptions.paths = {
+            ...(tsconfig.compilerOptions.paths ?? {}),
+            '@schemas/*': ['./schemas/*'],
+        };
+        if (file === 'tsconfig.app.json') {
+            const include = Array.isArray(tsconfig.include) ? tsconfig.include : [];
+            if (!include.includes('schemas')) {
+                tsconfig.include = [...include, 'schemas'];
+            }
+        }
+        await fs.writeFile(filePath, JSON.stringify(tsconfig, null, 2) + '\n');
+    }
+}
+async function patchViteConfigForSchemas(projectDir) {
+    const viteConfigPath = path.join(projectDir, 'vite.config.ts');
+    if (!(await fs.pathExists(viteConfigPath)))
+        return;
+    const original = await fs.readFile(viteConfigPath, 'utf-8');
+    if (original.includes("'@schemas'"))
+        return;
+    const patched = original.replace(/alias: \{\s*'@': path\.resolve\(__dirname, '\.\/src'\),\s*\}/, `alias: {
+      '@': path.resolve(__dirname, './src'),
+      '@schemas': path.resolve(__dirname, './schemas'),
+    }`);
+    await fs.writeFile(viteConfigPath, patched);
 }
 //# sourceMappingURL=setup-api-generator.js.map
