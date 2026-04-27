@@ -1,1 +1,1 @@
-{"version":3,"file":"setup-sentry.d.ts","sourceRoot":"","sources":["../../src/steps/setup-sentry.ts"],"names":[],"mappings":"AAIA,wBAAsB,WAAW,CAC/B,UAAU,EAAE,MAAM,EAClB,SAAS,EAAE,MAAM,GAChB,OAAO,CAAC,IAAI,CAAC,CA4Bf"}
+{"version":3,"file":"setup-sentry.d.ts","sourceRoot":"","sources":["../../src/steps/setup-sentry.ts"],"names":[],"mappings":"AAGA,OAAO,KAAK,EAAE,QAAQ,EAAE,MAAM,mBAAmB,CAAC;AAIlD,wBAAsB,WAAW,CAC/B,UAAU,EAAE,MAAM,EAClB,SAAS,EAAE,MAAM,EACjB,OAAO,EAAE,QAAQ,GAChB,OAAO,CAAC,IAAI,CAAC,CAqCf"}

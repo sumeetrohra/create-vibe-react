@@ -18,3 +18,12 @@ export const CONFIG_TEMPLATES_DIR = path.join(TEMPLATES_DIR, 'configs');
 
 /** Path to source file templates */
 export const SRC_TEMPLATES_DIR = path.join(TEMPLATES_DIR, 'src');
+
+/** Path to schemas templates (Zod source-of-truth files for Firebase codegen) */
+export const SCHEMAS_TEMPLATES_DIR = path.join(TEMPLATES_DIR, 'schemas');
+
+/** Path to scripts templates (e.g., the Firebase generator) */
+export const SCRIPTS_TEMPLATES_DIR = path.join(TEMPLATES_DIR, 'scripts');
+
+/** Path to functions/ subproject templates (Firebase Cloud Functions) */
+export const FUNCTIONS_TEMPLATES_DIR = path.join(TEMPLATES_DIR, 'functions');

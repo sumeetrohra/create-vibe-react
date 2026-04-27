@@ -70,6 +70,11 @@ export async function initCommand() {
                     description: 'Generate Connect-RPC hooks from protobuf definitions',
                     value: 'protobuf',
                 },
+                {
+                    title: 'Firebase (Zod schema-driven)',
+                    description: 'Single Zod source of truth → typed callables + React Query hooks',
+                    value: 'firebase',
+                },
             ],
         },
         {
@@ -89,7 +94,11 @@ export async function initCommand() {
         process.exit(1);
     }
     console.log('');
-    const apiSetupMessage = apiType === 'none' ? 'with no API generator' : `with ${apiType} API generator`;
+    const apiSetupMessage = apiType === 'none'
+        ? 'with no API generator'
+        : apiType === 'firebase'
+            ? 'with Firebase (Zod codegen)'
+            : `with ${apiType} API generator`;
     logger.info(`Creating project "${projectName}" ${apiSetupMessage}...\n`);
     let projectDir;
     // Step 1: Create Vite project
@@ -137,7 +146,7 @@ export async function initCommand() {
     });
     // Step 11: Setup AI rules
     await runStep(11, 'Creating AI rules (.cursor/rules + CLAUDE.md)', async () => {
-        await setupAiRules(projectDir, projectName);
+        await setupAiRules(projectDir, projectName, apiType);
     });
     // Step 12: Setup theme
     await runStep(12, 'Setting up light/dark theme', async () => {
@@ -158,13 +167,15 @@ export async function initCommand() {
     // Step 16: Setup API generator
     const apiStepDescription = apiType === 'none'
         ? 'Skipping API generator setup (configure later)'
-        : `Setting up API generator (${apiType})`;
+        : apiType === 'firebase'
+            ? 'Setting up Firebase (Zod codegen)'
+            : `Setting up API generator (${apiType})`;
     await runStep(16, apiStepDescription, async () => {
         await setupApiGenerator(projectDir, apiType);
     });
     // Step 17: Setup Sentry
     await runStep(17, 'Setting up Sentry error tracking', async () => {
-        await setupSentry(projectDir, sentryDsn);
+        await setupSentry(projectDir, sentryDsn, apiType);
     });
     // Step 18: Setup console overrides
     await runStep(18, 'Setting up production console overrides', async () => {

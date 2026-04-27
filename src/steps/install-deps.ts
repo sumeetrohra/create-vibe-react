@@ -1,6 +1,6 @@
 import { execWithOutput } from '../utils/exec.js';
 
-export type TApiType = 'none' | 'rest' | 'graphql' | 'protobuf';
+export type TApiType = 'none' | 'rest' | 'graphql' | 'protobuf' | 'firebase';
 
 const CORE_DEPS = [
   'react-router-dom',
@@ -39,6 +39,7 @@ const API_DEPS: Record<TApiType, string[]> = {
     '@connectrpc/connect-query',
     '@connectrpc/connect-web',
   ],
+  firebase: ['firebase'],
 };
 
 const DEV_DEPS = [
@@ -62,6 +63,7 @@ const DEV_DEPS = [
   '@testing-library/user-event',
   'jsdom',
   '@playwright/test',
+  'tsx',
 ];
 
 export async function installDeps(

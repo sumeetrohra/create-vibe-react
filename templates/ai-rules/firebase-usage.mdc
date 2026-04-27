@@ -1,0 +1,82 @@
+---
+description: Rules for Firebase HTTPS callables, Zod schemas, and the codegen workflow.
+globs: "**/*.ts,**/*.tsx"
+---
+
+# Firebase Module Usage
+
+## Rules
+
+- **Zod schemas in `schemas/` are the single source of truth.** Every callable function (frontend hook + backend handler) is derived from one `schemas/<name>.callable.ts` file. Never define a callable without first declaring its schema.
+- **Never edit files under `src/generated/firebase/` or `functions/src/generated/`.** They are deleted and regenerated on every `yarn generate:firebase` run, and the build pipeline runs the generator before every `yarn build`.
+- **Frontend code must import from `@/modules/firebase` and `@/generated/firebase/hooks`.** Never import `firebase`, `firebase/app`, or `firebase/functions` directly outside of `src/modules/firebase/`.
+- **Backend handlers live in `functions/src/callables/<name>.ts` and are typed via `T<Name>Handler` from `functions/src/generated`.** The `onCall` wiring is generated — only the handler body is hand-written.
+- **Never construct `httpsCallable` by hand on the frontend.** Use the generated hook (`use<Name>`). Mutations use `useMutation`; queries use `useQuery` based on `kind` in the schema.
+- **Schema names are camelCase and must match the deployed Cloud Function name.** The generator derives the file name (kebab-case) and React hook name (PascalCase) from `name`.
+- **Run `yarn generate:firebase` after every schema change** before commits. Husky cannot enforce this because the output is gitignored — the `build` script regenerates on every build instead.
+
+## Workflow
+
+1. Define a callable: create `schemas/create-post.callable.ts` exporting `defineCallable({ name, kind, input, output })`.
+2. Run `yarn generate:firebase`.
+3. Implement the handler at `functions/src/callables/create-post.ts` typed as `TCreatePostHandler`.
+4. Wire it in `functions/src/index.ts`: `export const createPost = createCallableCreatePost(createPostHandler);`.
+5. Use the hook on the frontend: `import { useCreatePost } from '@/generated/firebase/hooks';`.
+
+## Examples
+
+### Good
+
+```typescript
+// schemas/create-post.callable.ts
+import { z } from 'zod';
+import { defineCallable } from './define-callable';
+
+export default defineCallable({
+  name: 'createPost',
+  kind: 'mutation',
+  input: z.object({ title: z.string().min(1), body: z.string() }),
+  output: z.object({ id: z.string() }),
+});
+```
+
+```typescript
+// functions/src/callables/create-post.ts
+import type { TCreatePostHandler } from '../generated';
+
+export const createPostHandler: TCreatePostHandler = async (input, request) => {
+  if (!request.auth) {
+    throw new Error('Unauthenticated');
+  }
+  // Persist post...
+  return { id: 'post_123' };
+};
+```
+
+```typescript
+// src/pages/posts/CreatePostForm.tsx
+import { useCreatePost } from '@/generated/firebase/hooks';
+import { useQueryClient } from '@tanstack/react-query';
+
+const { mutate, isPending } = useCreatePost({
+  onSuccess: () => queryClient.invalidateQueries({ queryKey: ['listPosts'] }),
+});
+```
+
+### Bad
+
+```typescript
+// Direct firebase import
+import { httpsCallable, getFunctions } from 'firebase/functions';
+const fn = httpsCallable(getFunctions(), 'createPost');
+
+// Editing generated code
+// src/generated/firebase/hooks/use-create-post.ts ← never modify
+
+// Defining a callable without a schema
+export const createPost = onCall((req) => { /* ... */ });
+
+// Skipping the wrapper on the backend
+import { onCall } from 'firebase-functions/v2/https';
+export const createPost = onCall(async (req) => { /* unvalidated input */ });
+```

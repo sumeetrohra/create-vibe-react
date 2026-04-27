@@ -78,6 +78,12 @@ export async function initCommand(): Promise<void> {
           description: 'Generate Connect-RPC hooks from protobuf definitions',
           value: 'protobuf',
         },
+        {
+          title: 'Firebase (Zod schema-driven)',
+          description:
+            'Single Zod source of truth → typed callables + React Query hooks',
+          value: 'firebase',
+        },
       ],
     },
     {
@@ -106,7 +112,11 @@ export async function initCommand(): Promise<void> {
 
   console.log('');
   const apiSetupMessage =
-    apiType === 'none' ? 'with no API generator' : `with ${apiType} API generator`;
+    apiType === 'none'
+      ? 'with no API generator'
+      : apiType === 'firebase'
+        ? 'with Firebase (Zod codegen)'
+        : `with ${apiType} API generator`;
   logger.info(`Creating project "${projectName}" ${apiSetupMessage}...\n`);
 
   let projectDir: string;
@@ -166,7 +176,7 @@ export async function initCommand(): Promise<void> {
 
   // Step 11: Setup AI rules
   await runStep(11, 'Creating AI rules (.cursor/rules + CLAUDE.md)', async () => {
-    await setupAiRules(projectDir, projectName);
+    await setupAiRules(projectDir, projectName, apiType);
   });
 
   // Step 12: Setup theme
@@ -193,14 +203,16 @@ export async function initCommand(): Promise<void> {
   const apiStepDescription =
     apiType === 'none'
       ? 'Skipping API generator setup (configure later)'
-      : `Setting up API generator (${apiType})`;
+      : apiType === 'firebase'
+        ? 'Setting up Firebase (Zod codegen)'
+        : `Setting up API generator (${apiType})`;
   await runStep(16, apiStepDescription, async () => {
     await setupApiGenerator(projectDir, apiType);
   });
 
   // Step 17: Setup Sentry
   await runStep(17, 'Setting up Sentry error tracking', async () => {
-    await setupSentry(projectDir, sentryDsn);
+    await setupSentry(projectDir, sentryDsn, apiType);
   });
 
   // Step 18: Setup console overrides
